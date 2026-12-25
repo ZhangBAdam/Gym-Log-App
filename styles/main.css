@@ -1,0 +1,436 @@
+/* ---------- Colors: light-dark(light theme, dark theme) ---------- */
+
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #191919);
+  --text: light-dark(#191919, #efefef);
+  --soft-text: light-dark(#666666, #9c9c9c);
+  --line: light-dark(#e7e7e7, #303030);
+  --edge: light-dark(#8a8a8a, #777777);
+  --highlight: light-dark(#ffe26a, #6b5600);
+  --link: light-dark(#1b64be, #84b9f3);
+  --error: light-dark(#b3201f, #ff8a8a);
+
+  /* Feelings: the harder it felt, the more the dot stands out. */
+  --easy: light-dark(#84b9f3, #1757ac);
+  --good: light-dark(#338ced, #257de0);
+  --hard: light-dark(#1b64be, #6aabf1);
+  --max: light-dark(#0e3d7e, #cce3fd);
+}
+
+/* ---------- Basics ---------- */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.6 ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+}
+
+main {
+  max-width: 1040px;
+  margin: auto;
+  /* Keep clear of the iPhone's rounded corners, camera and home bar. */
+  padding: calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+    calc(90px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+
+section {
+  margin-bottom: 52px;
+}
+
+h1, h2, h3, p, ul {
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  list-style: none;
+}
+
+/* The # signs make headings look like markdown. */
+h1 { font-size: clamp(22px, 5vw, 30px); }
+h2 { font-size: 23px; }
+h3 { font-size: 16px; }
+h1::before { content: "# "; color: var(--soft-text); }
+h2::before { content: "## "; color: var(--soft-text); }
+h3::before { content: "### "; color: var(--soft-text); }
+
+mark {
+  background: var(--highlight);
+  color: var(--text);
+  padding: 1px 4px;
+}
+
+button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover {
+  text-decoration: underline;
+}
+
+button[aria-pressed="true"] {
+  padding: 0 6px;
+  background: var(--highlight);
+  color: var(--text);
+}
+
+input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--soft-text);
+}
+
+select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 6px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+input:hover {
+  border-bottom-color: var(--line);
+}
+
+input:focus {
+  outline: 0;
+  border-bottom-color: var(--link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.section-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 20px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.hint,
+footer {
+  color: var(--soft-text);
+}
+
+/* ---------- Panels: split editor and exercise search ---------- */
+
+#workout-days:empty {
+  display: none;
+}
+
+.panel {
+  margin: 12px 0 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+#split-templates {
+  align-items: center;
+  color: var(--soft-text);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+#split-editor .reading {
+  padding-left: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr));
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}
+
+.fields label {
+  color: var(--soft-text);
+}
+
+.fields input {
+  border-bottom-color: var(--edge);
+}
+
+#picker-results li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 2ch;
+  min-height: 36px;
+}
+
+#picker-results span {
+  color: var(--soft-text);
+}
+
+/* ---------- Exercise list ---------- */
+
+#list {
+  margin-top: 18px;
+}
+
+#list li {
+  padding-bottom: 12px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1ch 22ch minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1ch;
+}
+
+.new-line {
+  grid-template-columns: 1ch minmax(0, 1fr);
+}
+
+.line span {
+  color: var(--soft-text);
+}
+
+.name {
+  color: var(--text);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.reading,
+.feelings,
+.details {
+  padding-left: 2ch;
+  color: var(--soft-text);
+}
+
+.reading {
+  min-height: 1.6em;
+}
+
+.reading button {
+  min-height: 0;
+}
+
+.reading.is-saved {
+  color: var(--text);
+}
+
+.has-error,
+.details-error {
+  color: var(--error);
+}
+
+.feelings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+
+.add-to-day {
+  margin-left: 2ch;
+}
+
+.details label {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 26ch);
+  align-items: center;
+}
+
+.details input {
+  border-bottom-color: var(--line);
+}
+
+/* ---------- Past sessions ---------- */
+
+#sessions > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 2ch;
+}
+
+#sessions summary {
+  padding: 5px 0;
+  color: var(--text);
+}
+
+#sessions span {
+  color: var(--soft-text);
+}
+
+#sessions > li > span {
+  padding: 5px 0;
+}
+
+#sessions details ul {
+  padding: 0 0 12px 2ch;
+  color: var(--soft-text);
+}
+
+#sessions details li b {
+  color: var(--text);
+  font-weight: normal;
+}
+
+/* ---------- Graphs ---------- */
+
+#feeling-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  color: var(--soft-text);
+  font-size: 14px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+}
+
+.dot.easy { background: var(--easy); border: 0; }
+.dot.good { background: var(--good); border: 0; }
+.dot.hard { background: var(--hard); border: 0; }
+.dot.max { background: var(--max); border: 0; }
+
+#charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 34px 40px;
+  margin-top: 16px;
+}
+
+.chart-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 170px;
+}
+
+.chart text {
+  fill: var(--soft-text);
+  font-size: 13px;
+}
+
+.chart-text {
+  min-height: 3.2em;
+  color: var(--soft-text);
+  font-size: 14px;
+}
+
+.chart li {
+  font-size: 14px;
+}
+
+summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+/* ---------- Footer and pop-up message ---------- */
+
+footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+footer button {
+  margin-left: 1ch;
+}
+
+#toast {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--background);
+  transform: translateX(-50%);
+}
+
+#toast button {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+  .line {
+    grid-template-columns: 1ch minmax(0, 1fr);
+  }
+
+  .line .entry {
+    grid-column: 2;
+  }
+
+  button {
+    min-height: 44px;
+  }
+}

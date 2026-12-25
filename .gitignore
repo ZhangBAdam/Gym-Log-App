@@ -1,0 +1,8 @@
+# Editor and system files
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
+
+# Exported backups (these hold personal workout data)
+lift-log-*.json

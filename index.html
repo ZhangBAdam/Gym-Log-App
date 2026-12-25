@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <title>Lift log</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <main>
+    <!-- Today's lines -->
+    <section>
+      <div class="section-title">
+        <h1 id="day"></h1>
+        <div class="buttons">
+          <button id="previous-workout">← earlier</button>
+          <button id="next-workout">later →</button>
+          <button id="go-today">today</button>
+          <button id="new-session">+ new session</button>
+        </div>
+      </div>
+      <!-- Training days -->
+      <div class="buttons">
+        <div class="buttons" id="workout-days" role="group" aria-label="Training day"></div>
+        <button id="edit-split">make your own split</button>
+      </div>
+      <p id="workout-note" class="hint"></p>
+
+      <div id="split-editor" class="panel" hidden>
+        <label for="split-text">Write each day as a # heading, with its exercises below.</label>
+        <div class="buttons" id="split-templates"><span>start from:</span></div>
+        <textarea id="split-text" rows="14" spellcheck="false" aria-describedby="split-reading"
+          placeholder="# Push&#10;- Bench press&#10;- Overhead press&#10;&#10;# Pull&#10;- Pull-up"></textarea>
+        <p class="reading" id="split-reading" aria-live="polite"></p>
+        <div class="buttons">
+          <button id="save-split">save split</button>
+          <button id="cancel-split">cancel</button>
+        </div>
+      </div>
+
+      <p class="hint">Type what you did, like <mark>20lb 3x8 hard</mark>, and press Enter.</p>
+
+      <ul id="list"></ul>
+
+      <div class="line new-line">
+        <span>-</span>
+        <input id="new-line" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="add another: lat pulldown 50lb 3x10"
+          aria-label="Add another exercise" aria-describedby="new-line-reading">
+      </div>
+      <p class="reading" id="new-line-reading" aria-live="polite"></p>
+      <button id="open-picker">find or make an exercise</button>
+
+      <div id="exercise-picker" class="panel" hidden>
+        <div class="fields">
+          <label>search <input id="picker-search" type="search" autocomplete="off" placeholder="pulldown"></label>
+          <label>muscle <select id="picker-muscle"></select></label>
+          <label>equipment <select id="picker-equipment"></select></label>
+          <label>type <select id="picker-type"></select></label>
+          <label>add to <select id="picker-day"></select></label>
+        </div>
+        <p id="picker-no-catalog" class="hint">
+          The built-in list needs a local server or GitHub Pages (see the README).
+          You can still make your own exercises.
+        </p>
+        <p id="picker-count" class="hint" aria-live="polite"></p>
+        <ul id="picker-results"></ul>
+        <div class="buttons">
+          <button id="picker-more">show more</button>
+          <button id="make-custom">make your own</button>
+          <button id="close-picker">close</button>
+        </div>
+
+        <form id="custom-form" class="panel" novalidate hidden>
+          <div class="fields">
+            <label>name <input id="custom-name" autocomplete="off"></label>
+            <label>measures <select id="custom-tracking"></select></label>
+            <label>muscle (optional) <select id="custom-muscle"></select></label>
+            <label>equipment (optional) <select id="custom-equipment"></select></label>
+          </div>
+          <p id="custom-tracking-note" class="hint">You have logged this exercise, so what it measures cannot change.</p>
+          <p id="custom-error" class="has-error" role="alert"></p>
+          <div class="buttons">
+            <button>save exercise</button>
+            <button type="button" id="cancel-custom">cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Past sessions -->
+    <section id="sessions-section">
+      <h2>Sessions</h2>
+      <ul id="sessions"></ul>
+      <button id="more-sessions">show more</button>
+    </section>
+
+    <!-- Graphs -->
+    <section>
+      <div class="section-title">
+        <h2>Progress</h2>
+        <div class="buttons" id="ranges">
+          <button data-days="30">30 days</button>
+          <button data-days="90">90 days</button>
+          <button data-days="0">all</button>
+        </div>
+      </div>
+      <p id="no-sessions" class="hint">
+        A graph for each exercise shows up here once you log it.
+        <button id="load-sample">load sample data</button>
+      </p>
+      <p id="sample-note" class="hint">
+        This includes made-up sample sessions.
+        <button id="remove-sample">remove sample data</button>
+      </p>
+      <p id="feeling-key">
+        felt:
+        <span><i class="dot easy"></i>easy</span>
+        <span><i class="dot good"></i>good</span>
+        <span><i class="dot hard"></i>hard</span>
+        <span><i class="dot max"></i>max</span>
+        <span><i class="dot"></i>not noted</span>
+      </p>
+      <div id="charts"></div>
+    </section>
+
+    <footer>
+      Saved only in this browser.
+      <button id="export">export backup</button>
+      <button id="import">import backup</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </footer>
+  </main>
+
+  <div id="toast" role="status" hidden><span></span><button>undo</button></div>
+
+  <!-- Rules and data -->
+  <script src="src/config.js"></script>
+  <script src="src/helpers.js"></script>
+  <script src="src/progression.js"></script>
+  <script src="src/parser.js"></script>
+  <script src="src/time-parser.js"></script>
+  <script src="src/tracking.js"></script>
+  <script src="src/catalog.js"></script>
+  <script src="src/exercises.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="src/sessions.js"></script>
+  <script src="src/splits.js"></script>
+  <script src="src/sample-data.js"></script>
+
+  <!-- Page -->
+  <script src="src/page-helpers.js"></script>
+  <script src="src/split-editor.js"></script>
+  <script src="src/exercise-list.js"></script>
+  <script src="src/exercise-picker.js"></script>
+  <script src="src/session-list.js"></script>
+  <script src="src/charts.js"></script>
+
+  <!-- Starts the app, so it must stay last -->
+  <script src="src/app.js"></script>
+</body>
+</html>
