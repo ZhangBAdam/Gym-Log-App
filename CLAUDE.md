@@ -59,5 +59,6 @@ The objective is not to disguise AI-generated code. The objective is to produce 
 - `data/exercises.json` is read-only. Never change the `id` of an exercise, because saved logs refer to it. The user's own copies and custom exercises are in `state.exercises`.
 - What an exercise measures is its `tracking` type. `src/tracking.js` is the one place that picks the parser, text and graph for each type.
 - New files the app needs must also be added to `APP_FILES` in `service-worker.js`, or they will be missing offline. A test checks this.
+- Pass any text that did not come from our own code through `escapeHtml` before putting it in HTML, or use `textContent`. The security policy in `index.html` also blocks inline scripts, inline styles and outside services.
 - Tests must never save. `tests/test-helpers.js` turns `saveState` off, because the test page shares its storage with the real log.
 - A "session" on the page is called a workout in the code. Its id is explained at the top of `src/sessions.js`.

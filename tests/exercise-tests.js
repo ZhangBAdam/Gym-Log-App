@@ -152,6 +152,38 @@ check('opens logs saved before tracking types',
   readLog(JSON.stringify(logWithKinds)).exercises.map(exercise => exercise.tracking),
   exercisesNow.map(exercise => exercise.tracking));
 
+/* ---------- Damaged or harmful backups ---------- */
+
+function openChangedLog(changeLog) {
+  const log = createNewLog();
+  log.sessions = [{
+    id: 'a', exerciseId: 'squat', workoutId: '2026-12-20', date: '2026-12-20',
+    unit: 'lb', feeling: 'hard', sets: [{ weight: 185, reps: 5 }],
+  }];
+  changeLog(log);
+  return readLog(JSON.stringify(log));
+}
+
+const HARMFUL_TEXT = '"><img src=x onerror=alert(1)>';
+const harmfulChanges = {
+  'missing drafts': log => { log.drafts = null; },
+  'a draft that is not text': log => { log.drafts = { '2026-12-20|squat': { a: 1 } }; },
+  'a harmful draft key': log => { log.drafts = { [HARMFUL_TEXT]: 'a' }; },
+  'a harmful training day key': log => { log.workouts = { [HARMFUL_TEXT]: 'Push' }; },
+  'training days as a list': log => { log.workouts = ['Push']; },
+  'a harmful session id': log => { log.sessions[0].workoutId = `2026-12-20${HARMFUL_TEXT}`; },
+  'a harmful feeling': log => { log.sessions[0].feeling = HARMFUL_TEXT; },
+  'a harmful unit': log => { log.exercises[0].unit = HARMFUL_TEXT; },
+  'a harmful goal': log => { log.exercises[0].sets = HARMFUL_TEXT; },
+  'a harmful weight': log => { log.sessions[0].sets[0].weight = HARMFUL_TEXT; },
+  'muscles that are not text': log => { log.exercises[0].primaryMuscles = [{}]; },
+  'a date that does not exist': log => { log.sessions[0].date = log.sessions[0].workoutId = '2026-02-31'; },
+};
+check('opens the log before it is changed', openChangedLog(() => {}) !== null, true);
+for (const [name, changeLog] of Object.entries(harmfulChanges)) {
+  check(`rejects ${name}`, openChangedLog(changeLog), null);
+}
+
 /* ---------- The built-in list ---------- */
 
 function findNameInCatalog(name) {
@@ -235,6 +267,10 @@ async function testOfflineFiles() {
   const pageFiles = [...page.matchAll(/(?:src|href)="([^"#]+)"/g)].map(match => match[1]);
   const neededFiles = [...pageFiles, ...manifest.icons.map(icon => icon.src), CATALOG_PATH];
   check('every file is saved for offline use', neededFiles.filter(file => !serviceWorker.includes(`'${file}'`)), []);
+
+  check('the page has a security policy', page.includes("script-src 'self'"), true);
+  // The policy blocks these, so they would silently stop working.
+  check('the page has no inline scripts or styles', page.match(/<script>|<style|\sstyle=|\son[a-z]+=/g), null);
 
   const savedFiles = [...serviceWorker.matchAll(/^  '([^']+)',$/gm)].map(match => match[1]);
   const responses = await Promise.all(savedFiles.map(file => fetch(`../${file}`)));

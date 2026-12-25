@@ -39,6 +39,9 @@ const DEFAULT_REP_RANGE = 3;
 const HOLD_STEP_SECONDS = 5;
 const CARDIO_STEP = 0.05;
 
+// Browsers keep about 5 MB per site, so a larger backup could not be saved anyway.
+const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+
 const SESSIONS_PER_PAGE = 7;
 
 const DEFAULT_CHART_DAYS = 90;

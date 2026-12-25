@@ -201,6 +201,14 @@ Start the local server and open <http://localhost:8000/tests/tests.html>. The pa
 
 The log is saved in your browser's `localStorage`, so clearing your browser data deletes it. Use **export backup** to save a copy, and **import backup** to load it on another device.
 
+## Security
+
+- The app has no accounts, passwords, tracking or outside services, and it never sends your log anywhere.
+- Names, notes and imported backups are treated as untrusted. Text is escaped before it is shown, and a backup is checked in full before it replaces anything.
+- A Content Security Policy in `index.html` tells the browser to run only the app's own files.
+- Your log and its backups are not encrypted. Anyone who can use your unlocked device can read them.
+- GitHub Pages sites under the same username share browser storage, so only publish projects you trust there.
+
 ## How this was built
 
 Built with Claude Code, an AI coding assistant. I set the requirements and made the main design decisions.

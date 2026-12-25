@@ -61,13 +61,35 @@ function isUnit(value) {
   return value === 'lb' || value === 'kg';
 }
 
+// Also rejects dates that do not exist, such as 2026-02-31.
+function isDate(value) {
+  return typeof value === 'string'
+    && /^\d{4}-\d\d-\d\d$/.test(value)
+    && dateToText(textToDate(value)) === value;
+}
+
+function isWorkoutId(value) {
+  return typeof value === 'string'
+    && /^\d{4}-\d\d-\d\d(-\d+)?$/.test(value)
+    && isDate(getWorkoutDate(value));
+}
+
+// For drafts and workouts, which store one piece of text under each key.
+function isTextByKey(value, isValidKey) {
+  return Boolean(value)
+    && typeof value === 'object'
+    && !Array.isArray(value)
+    && Object.entries(value).every(([key, text]) => isValidKey(key) && typeof text === 'string');
+}
+
 function isValidExercise(exercise) {
   return Boolean(exercise)
     && isText(exercise.id)
     && isText(exercise.name)
     && Object.keys(TRACKING_TYPES).includes(exercise.tracking)
     && typeof exercise.equipment === 'string'
-    && (exercise.primaryMuscles === undefined || Array.isArray(exercise.primaryMuscles))
+    && (exercise.primaryMuscles === undefined
+      || (Array.isArray(exercise.primaryMuscles) && exercise.primaryMuscles.every(isText)))
     && isUnit(exercise.unit)
     && isNumberBetween(exercise.sets, 1, LIMITS.sets)
     && isNumberBetween(exercise.minReps, 1, LIMITS.reps)
@@ -113,8 +135,8 @@ function isValidSession(session, exercises) {
   const exercise = session && exercises.find(other => other.id === session.exerciseId);
   return Boolean(exercise)
     && isText(session.id)
-    && /^\d{4}-\d\d-\d\d$/.test(session.date)
-    && /^\d{4}-\d\d-\d\d(-\d+)?$/.test(session.workoutId)
+    && isDate(session.date)
+    && isWorkoutId(session.workoutId)
     && getWorkoutDate(session.workoutId) === session.date
     && isUnit(session.unit)
     && (session.feeling === null || FEELINGS.includes(session.feeling))
@@ -140,7 +162,8 @@ function isValidLog(log) {
   return log.sessions.every(session => isValidSession(session, log.exercises))
     && Array.isArray(log.split)
     && log.split.every(day => isValidSplitDay(day, exerciseIds))
-    && Object.values(log.workouts).every(name => typeof name === 'string');
+    && isTextByKey(log.workouts, isWorkoutId)
+    && isTextByKey(log.drafts, key => isWorkoutId(key.split('|')[0]));
 }
 
 // The first version of the app used shorter field names. This renames them.

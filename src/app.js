@@ -112,6 +112,10 @@ async function exportBackup() {
 }
 
 async function importBackup(file) {
+  if (file.size > MAX_BACKUP_BYTES) {
+    showMessage('That file is too large to be a Lift log backup. Nothing was changed.');
+    return;
+  }
   const log = readLog(await file.text());
   if (!log) {
     showMessage('That file is not a Lift log backup. Nothing was changed.');
